@@ -6,20 +6,45 @@
 <title>Raketenspiel – Triff die Sonne</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="kids">
 <div id="app">
 
   <aside id="controls" class="panel">
     <h1>Raketenspiel</h1>
-    <p class="lead">Ziel: Steuere die Rakete von der Erde in die Sonne.</p>
 
     <section>
+      <div class="buttons" id="levels" role="group" aria-label="Stufe">
+        <button data-level="entdecker">Entdecker</button>
+        <button data-level="pilot">Pilot</button>
+        <button data-level="profi">Profi</button>
+      </div>
+      <p id="level-info" class="hint"></p>
+    </section>
+
+    <section class="kids-only">
+      <h2>Steuern</h2>
+      <p class="keys">
+        <kbd>↑</kbd> Schub (halten) · <kbd>↓</kbd> sanfter Schub<br>
+        <kbd>←</kbd> <kbd>→</kbd> Rakete drehen
+      </p>
+      <h2 class="sub">Nase ausrichten</h2>
+      <div class="buttons grid2" id="kid-modes" role="group" aria-label="Nase ausrichten">
+        <button data-mode="0" title="Taste 4 oder einfach lenken">Frei lenken</button>
+        <button data-mode="1" title="Taste 1">Zur Sonne</button>
+        <button data-mode="2" title="Taste 2">Bremsen</button>
+        <button data-mode="3" title="Taste 3">Schneller</button>
+      </div>
+      <button id="assist" class="wide" title="Taste L">Landehilfe</button>
+      <p id="kid-mode-info" class="hint"></p>
+    </section>
+
+    <section class="profi-only">
       <h2>Rakete</h2>
       <select id="rocket" aria-label="Rakete wählen"></select>
       <p id="rocket-info" class="hint"></p>
     </section>
 
-    <section>
+    <section class="profi-only">
       <h2>Schubrichtung</h2>
       <div class="buttons grid2" id="modes" role="group" aria-label="Schubrichtung">
         <button data-mode="1" title="Taste 1">Zur Sonne</button>
@@ -34,7 +59,7 @@
       </label>
     </section>
 
-    <section>
+    <section class="profi-only">
       <h2>Triebwerk</h2>
       <label class="slider">
         <span>Schubhebel <output id="throttle-out">100 %</output></span>
@@ -53,12 +78,16 @@
         <button id="faster" title="Taste .">▶▶</button>
       </div>
       <p id="warp-info" class="hint"></p>
-      <label class="check"><input type="checkbox" id="autoslow" checked> Zeitlupe nahe Sonne und Planeten</label>
+      <label class="check profi-only"><input type="checkbox" id="autoslow" checked> Zeitlupe nahe Sonne und Planeten</label>
     </section>
 
     <section>
       <h2>Ansicht</h2>
-      <div class="buttons" id="focus" role="group" aria-label="Bildmitte">
+      <div class="buttons kids-only" id="kid-view" role="group" aria-label="Ansicht">
+        <button data-view="auto">Automatisch</button>
+        <button data-view="system">Sonnensystem</button>
+      </div>
+      <div class="buttons profi-only" id="focus" role="group" aria-label="Bildmitte">
         <button data-focus="sun">Sonne</button>
         <button data-focus="earth">Erde</button>
         <button data-focus="rocket">Rakete</button>
@@ -70,7 +99,9 @@
     </section>
 
     <section>
-      <button id="restart" title="Taste R">Neustart</button>
+      <button id="respawn" class="wide kids-only" title="Taste R">Zurück zum letzten Landeplatz</button>
+      <button id="restart" class="wide" title="Taste N">Ganz von vorn</button>
+      <button id="mute" class="wide" title="Taste M">Ton aus</button>
     </section>
 
     <details>
@@ -83,21 +114,41 @@
       und sie schwingt an der Sonne vorbei. Mehr Schub bringt sie näher heran, aber erst
       mehrere tausend km/s würden reichen.</p>
       <p>Der Weg in die Sonne führt über das Bremsen: Wer die 30 km/s Bahngeschwindigkeit
-      abbaut („retrograd“), fällt von selbst hinein. Darum ist es aufwendiger, die Sonne zu
-      erreichen, als das Sonnensystem zu verlassen.</p>
+      abbaut, fällt von selbst hinein. Darum ist es aufwendiger, die Sonne zu erreichen, als
+      das Sonnensystem zu verlassen.</p>
+    </details>
+
+    <details class="kids-only">
+      <summary>Was ist hier echt, was nicht?</summary>
+      <p><b>Echt:</b> die Bahnen der Planeten um die Sonne, ihre Geschwindigkeiten, die
+      Schwerkraft als Kraft und die Fluchtgeschwindigkeiten von Planeten und Mond.</p>
+      <p><b>Verändert:</b> Planeten und Mond sind 300-mal größer gezeichnet und gerechnet,
+      als sie sind – sonst wären sie unsichtbare Punkte. Die Sonne ist 11-mal vergrößert und
+      damit viel zu klein im Vergleich zu den Planeten. Der Mond steht viel näher an der
+      Erde. Die Planeten drehen sich langsamer, und die Zeit läuft im Raffer: nahe einem
+      Planeten vergehen in einer Sekunde rund sieben Stunden, unterwegs dreieinhalb Tage.</p>
+      <p>Die Stufe <b>Profi</b> zeigt alles im echten Maßstab.</p>
     </details>
 
     <details>
-      <summary>Tasten</summary>
-      <p class="keys">
+      <summary>Alle Tasten</summary>
+      <p class="keys kids-only">
+        <kbd>↑</kbd> oder <kbd>Leertaste</kbd> Schub · <kbd>↓</kbd> sanfter Schub<br>
+        <kbd>←</kbd> <kbd>→</kbd> drehen<br>
+        <kbd>1</kbd> zur Sonne · <kbd>2</kbd> bremsen · <kbd>3</kbd> schneller · <kbd>4</kbd> frei<br>
+        <kbd>L</kbd> Landehilfe (Entdecker)<br>
+        <kbd>,</kbd> <kbd>.</kbd> Zeit langsamer/schneller · <kbd>P</kbd> Pause<br>
+        <kbd>R</kbd> zurück zum Landeplatz · <kbd>N</kbd> ganz von vorn<br>
+        <kbd>+</kbd> <kbd>−</kbd> Mausrad: Zoom · <kbd>F</kbd> Ansicht · <kbd>M</kbd> Ton
+      </p>
+      <p class="keys profi-only">
         <kbd>Leertaste</kbd> Triebwerk an/aus<br>
         <kbd>1</kbd>–<kbd>4</kbd> Schubrichtung<br>
-        <kbd>←</kbd> <kbd>→</kbd> Winkel (manuell)<br>
+        <kbd>←</kbd> <kbd>→</kbd> drehen (manuell, halten)<br>
         <kbd>↑</kbd> <kbd>↓</kbd> Schubhebel<br>
-        <kbd>,</kbd> <kbd>.</kbd> Zeitraffer<br>
-        <kbd>P</kbd> Pause · <kbd>R</kbd> Neustart<br>
-        <kbd>+</kbd> <kbd>−</kbd> Mausrad: Zoom<br>
-        <kbd>F</kbd> Bildmitte wechseln
+        <kbd>,</kbd> <kbd>.</kbd> Zeitraffer · <kbd>P</kbd> Pause<br>
+        <kbd>R</kbd> oder <kbd>N</kbd> Neustart<br>
+        <kbd>+</kbd> <kbd>−</kbd> Mausrad: Zoom · <kbd>F</kbd> Bildmitte · <kbd>M</kbd> Ton
       </p>
     </details>
   </aside>
@@ -105,57 +156,115 @@
   <main id="stage">
     <canvas id="view"></canvas>
     <div id="clock"></div>
+    <div id="notes">
+    <div id="toast" hidden></div>
+    <div id="coach" class="kids-only" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <line x1="24" y1="4" x2="24" y2="12" stroke="#9fb4d8" stroke-width="2"/>
+        <circle cx="24" cy="4" r="3" fill="#ffb347"/>
+        <rect x="7" y="12" width="34" height="28" rx="9" fill="#2b3d63" stroke="#9fb4d8" stroke-width="2"/>
+        <circle cx="17" cy="25" r="4.5" fill="#6fd3ff"/>
+        <circle cx="31" cy="25" r="4.5" fill="#6fd3ff"/>
+        <path d="M17 33 q7 5 14 0" fill="none" stroke="#9fb4d8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <b>Bordcomputer</b>
+        <p id="coach-text"></p>
+      </div>
+      <button id="coach-close" aria-label="Schließen">×</button>
+    </div>
+    </div>
     <div id="message" hidden>
       <button id="message-close" aria-label="Schließen">×</button>
       <h3 id="message-title"></h3>
       <div id="message-body"></div>
     </div>
-    <div id="toast" hidden></div>
+    <div id="touch" class="kids-only" hidden>
+      <div>
+        <button data-key="left" aria-label="nach links drehen">⟲</button>
+        <button data-key="right" aria-label="nach rechts drehen">⟳</button>
+      </div>
+      <div>
+        <button data-key="down" aria-label="sanfter Schub">△</button>
+        <button data-key="up" aria-label="Schub">▲</button>
+      </div>
+    </div>
   </main>
 
   <aside id="telemetry" class="panel">
-    <h2>Rakete</h2>
-    <table>
-      <tbody>
-        <tr class="group"><th colspan="2">Ort (Sonne im Ursprung)</th></tr>
-        <tr><th>x</th><td id="t-x"></td></tr>
-        <tr><th>y</th><td id="t-y"></td></tr>
-        <tr><th>Abstand Sonne</th><td id="t-r"></td></tr>
-        <tr><th id="t-de-label">Höhe über der Erde</th><td id="t-de"></td></tr>
+    <div class="kids-only" id="kid-hud">
+      <h2>Rakete</h2>
+      <div class="gauge">
+        <span>Tank</span>
+        <div class="bar big"><i id="k-fuel-bar" class="fuel"></i></div>
+        <b id="k-fuel"></b>
+      </div>
+      <div class="big-number"><span id="k-speed-label">Tempo</span><b id="k-speed"></b></div>
+      <div class="big-number"><span id="k-height-label">Höhe</span><b id="k-height"></b></div>
+      <div class="gauge" id="k-escape-row">
+        <span title="So schnell müsstest du hier sein, um der Sonne zu entkommen">Fluchttempo Sonne</span>
+        <div class="bar big"><i id="k-escape-bar"></i></div>
+        <b id="k-escape"></b>
+      </div>
+      <p id="k-landing" class="status"></p>
+      <p id="k-gravity" class="status"></p>
+      <p id="k-pred" class="status"></p>
 
-        <tr class="group"><th colspan="2">Geschwindigkeit</th></tr>
-        <tr><th>v<sub>x</sub></th><td id="t-vx"></td></tr>
-        <tr><th>v<sub>y</sub></th><td id="t-vy"></td></tr>
-        <tr><th>Betrag</th><td id="t-v"></td></tr>
-        <tr><th>zur Sonne hin</th><td id="t-vr"></td></tr>
-        <tr><th>quer dazu</th><td id="t-vt"></td></tr>
-        <tr><th>relativ zur Erde</th><td id="t-ve"></td></tr>
+      <h2 class="pass-title">Reisepass <span id="pass-count"></span></h2>
+      <div id="pass"></div>
+      <p id="pass-next" class="hint"></p>
+    </div>
 
-        <tr class="group"><th colspan="2">Beschleunigung</th></tr>
-        <tr><th>a<sub>x</sub></th><td id="t-ax"></td></tr>
-        <tr><th>a<sub>y</sub></th><td id="t-ay"></td></tr>
-        <tr><th>Betrag</th><td id="t-a"></td></tr>
-        <tr><th>durch Schwerkraft</th><td id="t-ag"></td></tr>
-        <tr><th>durch Schub</th><td id="t-at"></td></tr>
+    <details id="detail" class="table-box">
+      <summary>Für Neugierige: alle Messwerte</summary>
+      <table>
+        <tbody>
+          <tr class="group"><th colspan="2">Ort (Sonne im Ursprung)</th></tr>
+          <tr><th>x</th><td id="t-x"></td></tr>
+          <tr><th>y</th><td id="t-y"></td></tr>
+          <tr><th>Abstand Sonne</th><td id="t-r"></td></tr>
+          <tr><th id="t-de-label">Höhe über der Erde</th><td id="t-de"></td></tr>
 
-        <tr class="group"><th colspan="2">Triebwerk</th></tr>
-        <tr><th>Schub</th><td id="t-thrust"></td></tr>
-        <tr><th>Richtung</th><td id="t-dir"></td></tr>
-        <tr><th>Masse</th><td id="t-mass"></td></tr>
-        <tr><th>Treibstoff</th><td id="t-fuel"></td></tr>
-        <tr><th>Δv-Reserve</th><td id="t-dv"></td></tr>
-        <tr><th>Δv verbraucht</th><td id="t-dvu"></td></tr>
+          <tr class="group"><th colspan="2">Geschwindigkeit</th></tr>
+          <tr><th>v<sub>x</sub></th><td id="t-vx"></td></tr>
+          <tr><th>v<sub>y</sub></th><td id="t-vy"></td></tr>
+          <tr><th>Betrag</th><td id="t-v"></td></tr>
+          <tr><th>zur Sonne hin</th><td id="t-vr"></td></tr>
+          <tr><th>quer dazu</th><td id="t-vt"></td></tr>
+          <tr><th>relativ zur Erde</th><td id="t-ve"></td></tr>
 
-        <tr class="group"><th colspan="2">Bahn</th></tr>
-        <tr><th>Drehimpuls um die Sonne</th><td id="t-h"></td></tr>
-        <tr><th>Vorhersage ohne weiteren Schub</th><td id="t-pred"></td></tr>
-      </tbody>
-    </table>
+          <tr class="group"><th colspan="2">Beschleunigung</th></tr>
+          <tr><th>a<sub>x</sub></th><td id="t-ax"></td></tr>
+          <tr><th>a<sub>y</sub></th><td id="t-ay"></td></tr>
+          <tr><th>Betrag</th><td id="t-a"></td></tr>
+          <tr><th>durch Schwerkraft</th><td id="t-ag"></td></tr>
+          <tr><th>durch Schub</th><td id="t-at"></td></tr>
+
+          <tr class="group"><th colspan="2">Triebwerk</th></tr>
+          <tr><th>Schub</th><td id="t-thrust"></td></tr>
+          <tr><th>Richtung</th><td id="t-dir"></td></tr>
+          <tr><th>Masse</th><td id="t-mass"></td></tr>
+          <tr><th>Treibstoff</th><td id="t-fuel"></td></tr>
+          <tr><th>Δv-Reserve</th><td id="t-dv"></td></tr>
+          <tr><th>Δv verbraucht</th><td id="t-dvu"></td></tr>
+
+          <tr class="group"><th colspan="2">Bahn</th></tr>
+          <tr><th>Drehimpuls um die Sonne</th><td id="t-h"></td></tr>
+          <tr><th>Fluchtgeschwindigkeit hier</th><td id="t-esc"></td></tr>
+          <tr><th>Vorhersage ohne weiteren Schub</th><td id="t-pred"></td></tr>
+        </tbody>
+      </table>
+      <p class="hint kids-only">Im Spielmaßstab sind Planeten und Mond 300-fach vergrößert. Schub und
+      Schwerkraft an ihrer Oberfläche sind dafür 300-fach schwächer, die Höhe ist auf die echte Größe
+      umgerechnet.</p>
+    </details>
   </aside>
 
 </div>
 <script src="sim.wasm.js"></script>
 <script src="telemetry.js"></script>
+<script src="facts.js"></script>
+<script src="sound.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

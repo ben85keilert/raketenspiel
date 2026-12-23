@@ -12,6 +12,8 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body.kids .profi-only, body.profi .kids-only { display: none !important; }
 
 html, body {
   margin: 0;
@@ -63,7 +65,11 @@ button.active { background: #2b3d63; border-color: #5b7fc7; }
 button.primary { width: 100%; background: #6b3d0c; border-color: var(--accent); font-weight: 600; margin: 8px 0; }
 button.primary.on { background: #5a1f1f; border-color: var(--bad); }
 select { width: 100%; }
-#restart { width: 100%; }
+button.wide { width: 100%; margin-bottom: 6px; }
+h2.sub { margin-top: 10px; }
+#warp-info { white-space: pre-line; }
+#levels button { font-weight: 600; padding: 8px 4px; }
+#levels button.active { background: #6b3d0c; border-color: var(--accent); }
 
 .buttons { display: flex; gap: 6px; margin-bottom: 6px; }
 .buttons > button { flex: 1; }
@@ -119,11 +125,79 @@ kbd {
   font-size: 20px; line-height: 1; color: var(--dim); padding: 2px 8px;
 }
 
-#toast {
-  position: absolute; left: 50%; top: 40px; transform: translateX(-50%);
-  background: rgba(14, 19, 31, .95); border: 1px solid #3a4a6b; border-radius: 6px;
-  padding: 6px 12px; max-width: calc(100% - 24px); text-align: center;
+#message ul.facts { margin: 8px 0 0; padding-left: 18px; color: #c5cfe2; }
+#message ul.facts li { margin-top: 4px; }
+#message .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Hinweise oben links: Stempel-Meldung und Bordcomputer untereinander */
+#notes {
+  position: absolute; left: 12px; right: 12px; top: 36px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  pointer-events: none;
 }
+#notes > * { pointer-events: auto; }
+#toast {
+  background: rgba(14, 19, 31, .95); border: 1px solid #3a4a6b; border-radius: 6px;
+  padding: 6px 12px; max-width: 100%;
+}
+body.kids #toast { border-color: var(--accent); font-weight: 600; }
+#coach {
+  display: flex; gap: 10px; align-items: flex-start;
+  max-width: min(430px, 100%);
+  background: rgba(14, 19, 31, .93); border: 1px solid #3a4a6b; border-radius: 12px;
+  padding: 8px 30px 8px 10px; position: relative;
+}
+#coach svg { width: 42px; height: 42px; flex: none; }
+#coach b { font-size: 12px; color: var(--cyan); letter-spacing: .04em; }
+#coach p { margin: 2px 0 0; color: #d5ddec; }
+#coach-close {
+  position: absolute; right: 4px; top: 2px; border: 0; background: none;
+  font-size: 18px; line-height: 1; color: var(--dim); padding: 2px 6px;
+}
+
+/* Steuerknöpfe für Geräte ohne Tastatur */
+#touch {
+  position: absolute; left: 0; right: 0; bottom: 34px; padding: 0 12px;
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+#touch div { display: flex; gap: 10px; pointer-events: auto; }
+#touch button {
+  width: 62px; height: 62px; border-radius: 50%; font-size: 26px; padding: 0;
+  background: rgba(26, 34, 51, .8); touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#touch button:active { background: #6b3d0c; border-color: var(--accent); }
+#message { z-index: 2; }
+
+/* Instrumente im Kindermodus */
+.gauge { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; margin-bottom: 10px; }
+.gauge span { color: var(--dim); }
+.gauge b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.gauge .bar { grid-column: 1 / -1; grid-row: 2; }
+.bar.big { height: 14px; border-radius: 7px; }
+#k-escape-bar { background: var(--cyan); }
+#k-escape-bar.reached { background: var(--good); }
+.big-number { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.big-number span { color: var(--dim); }
+.big-number b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status { margin: 6px 0 0; min-height: 1.4em; color: #c5cfe2; }
+.status:empty { display: none; }
+.status.good { color: var(--good); }
+.status.bad { color: var(--accent); }
+
+.pass-title { margin-top: 18px; display: flex; justify-content: space-between; }
+#pass { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; }
+.stamp { text-align: center; cursor: help; font-size: 10.5px; line-height: 1.2; color: var(--dim); }
+.stamp i {
+  display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 3px;
+  border: 2px dashed #2c3850; border-radius: 50%;
+  font-style: normal; font-size: 19px; filter: grayscale(1); opacity: .35;
+}
+.stamp.done { color: var(--text); }
+.stamp.done i { border: 2px solid var(--accent); background: #2a1c08; filter: none; opacity: 1; transform: rotate(-8deg); }
+
+.table-box { margin-top: 14px; }
+body.profi .table-box { border-top: 0; margin-top: 0; padding-top: 0; }
+body.profi .table-box > summary { display: none; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 2px 0; vertical-align: top; }
