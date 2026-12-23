@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge installieren
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Bauen und testen
+        run: |
+          WASM_LD="$(command -v wasm-ld || ls /usr/bin/wasm-ld-* | head -n 1)"
+          make test CLANGXX=clang++ WASM_LD="$WASM_LD"

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raketenspiel – Triff die Sonne</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <aside id="controls" class="panel">
+    <h1>Raketenspiel</h1>
+    <p class="lead">Ziel: Steuere die Rakete von der Erde in die Sonne.</p>
+
+    <section>
+      <h2>Rakete</h2>
+      <select id="rocket" aria-label="Rakete wählen"></select>
+      <p id="rocket-info" class="hint"></p>
+    </section>
+
+    <section>
+      <h2>Schubrichtung</h2>
+      <div class="buttons grid2" id="modes" role="group" aria-label="Schubrichtung">
+        <button data-mode="1" title="Taste 1">Zur Sonne</button>
+        <button data-mode="2" title="Taste 2">Retrograd</button>
+        <button data-mode="3" title="Taste 3">Prograd</button>
+        <button data-mode="0" title="Taste 4">Manuell</button>
+      </div>
+      <p id="mode-info" class="hint"></p>
+      <label class="slider" id="angle-row">
+        <span>Winkel <output id="angle-out">0°</output></span>
+        <input type="range" id="angle" min="0" max="359" step="1" value="0">
+      </label>
+    </section>
+
+    <section>
+      <h2>Triebwerk</h2>
+      <label class="slider">
+        <span>Schubhebel <output id="throttle-out">100 %</output></span>
+        <input type="range" id="throttle" min="0" max="100" step="1" value="100">
+      </label>
+      <button id="engine" class="primary" title="Leertaste">Zünden</button>
+      <div class="meter"><span>Schub</span><div class="bar"><i id="thrust-bar"></i></div><b id="thrust-val">0 kN</b></div>
+      <div class="meter"><span>Treibstoff</span><div class="bar"><i id="fuel-bar" class="fuel"></i></div><b id="fuel-val">–</b></div>
+    </section>
+
+    <section>
+      <h2>Zeit</h2>
+      <div class="buttons">
+        <button id="slower" title="Taste ,">◀◀</button>
+        <button id="pause" title="Taste P">Pause</button>
+        <button id="faster" title="Taste .">▶▶</button>
+      </div>
+      <p id="warp-info" class="hint"></p>
+      <label class="check"><input type="checkbox" id="autoslow" checked> Zeitlupe nahe Sonne und Planeten</label>
+    </section>
+
+    <section>
+      <h2>Ansicht</h2>
+      <div class="buttons" id="focus" role="group" aria-label="Bildmitte">
+        <button data-focus="sun">Sonne</button>
+        <button data-focus="earth">Erde</button>
+        <button data-focus="rocket">Rakete</button>
+      </div>
+      <div class="buttons">
+        <button id="zoom-out" title="Taste -">Zoom −</button>
+        <button id="zoom-in" title="Taste +">Zoom +</button>
+      </div>
+    </section>
+
+    <section>
+      <button id="restart" title="Taste R">Neustart</button>
+    </section>
+
+    <details>
+      <summary>Warum ist die Sonne so schwer zu treffen?</summary>
+      <p>Die Rakete steht auf der Erde, und die Erde läuft mit rund 30 km/s um die Sonne –
+      quer zur Richtung Sonne. Diese Geschwindigkeit bringt die Rakete beim Start mit.</p>
+      <p>Schub genau zur Sonne ändert daran nichts: Eine Kraft entlang der Verbindungslinie
+      hat kein Drehmoment, der Bahndrehimpuls bleibt erhalten. Je näher die Rakete der Sonne
+      kommt, desto schneller wird sie seitlich (Drehimpuls = Abstand × Quergeschwindigkeit),
+      und sie schwingt an der Sonne vorbei. Mehr Schub bringt sie näher heran, aber erst
+      mehrere tausend km/s würden reichen.</p>
+      <p>Der Weg in die Sonne führt über das Bremsen: Wer die 30 km/s Bahngeschwindigkeit
+      abbaut („retrograd“), fällt von selbst hinein. Darum ist es aufwendiger, die Sonne zu
+      erreichen, als das Sonnensystem zu verlassen.</p>
+    </details>
+
+    <details>
+      <summary>Tasten</summary>
+      <p class="keys">
+        <kbd>Leertaste</kbd> Triebwerk an/aus<br>
+        <kbd>1</kbd>–<kbd>4</kbd> Schubrichtung<br>
+        <kbd>←</kbd> <kbd>→</kbd> Winkel (manuell)<br>
+        <kbd>↑</kbd> <kbd>↓</kbd> Schubhebel<br>
+        <kbd>,</kbd> <kbd>.</kbd> Zeitraffer<br>
+        <kbd>P</kbd> Pause · <kbd>R</kbd> Neustart<br>
+        <kbd>+</kbd> <kbd>−</kbd> Mausrad: Zoom<br>
+        <kbd>F</kbd> Bildmitte wechseln
+      </p>
+    </details>
+  </aside>
+
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div id="clock"></div>
+    <div id="message" hidden>
+      <button id="message-close" aria-label="Schließen">×</button>
+      <h3 id="message-title"></h3>
+      <div id="message-body"></div>
+    </div>
+    <div id="toast" hidden></div>
+  </main>
+
+  <aside id="telemetry" class="panel">
+    <h2>Rakete</h2>
+    <table>
+      <tbody>
+        <tr class="group"><th colspan="2">Ort (Sonne im Ursprung)</th></tr>
+        <tr><th>x</th><td id="t-x"></td></tr>
+        <tr><th>y</th><td id="t-y"></td></tr>
+        <tr><th>Abstand Sonne</th><td id="t-r"></td></tr>
+        <tr><th id="t-de-label">Höhe über der Erde</th><td id="t-de"></td></tr>
+
+        <tr class="group"><th colspan="2">Geschwindigkeit</th></tr>
+        <tr><th>v<sub>x</sub></th><td id="t-vx"></td></tr>
+        <tr><th>v<sub>y</sub></th><td id="t-vy"></td></tr>
+        <tr><th>Betrag</th><td id="t-v"></td></tr>
+        <tr><th>zur Sonne hin</th><td id="t-vr"></td></tr>
+        <tr><th>quer dazu</th><td id="t-vt"></td></tr>
+        <tr><th>relativ zur Erde</th><td id="t-ve"></td></tr>
+
+        <tr class="group"><th colspan="2">Beschleunigung</th></tr>
+        <tr><th>a<sub>x</sub></th><td id="t-ax"></td></tr>
+        <tr><th>a<sub>y</sub></th><td id="t-ay"></td></tr>
+        <tr><th>Betrag</th><td id="t-a"></td></tr>
+        <tr><th>durch Schwerkraft</th><td id="t-ag"></td></tr>
+        <tr><th>durch Schub</th><td id="t-at"></td></tr>
+
+        <tr class="group"><th colspan="2">Triebwerk</th></tr>
+        <tr><th>Schub</th><td id="t-thrust"></td></tr>
+        <tr><th>Richtung</th><td id="t-dir"></td></tr>
+        <tr><th>Masse</th><td id="t-mass"></td></tr>
+        <tr><th>Treibstoff</th><td id="t-fuel"></td></tr>
+        <tr><th>Δv-Reserve</th><td id="t-dv"></td></tr>
+        <tr><th>Δv verbraucht</th><td id="t-dvu"></td></tr>
+
+        <tr class="group"><th colspan="2">Bahn</th></tr>
+        <tr><th>Drehimpuls um die Sonne</th><td id="t-h"></td></tr>
+        <tr><th>Vorhersage ohne weiteren Schub</th><td id="t-pred"></td></tr>
+      </tbody>
+    </table>
+  </aside>
+
+</div>
+<script src="sim.wasm.js"></script>
+<script src="telemetry.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
